@@ -221,6 +221,75 @@ for(const x of [-1.4,1.4]){
  mirror.scale.set(1,.65,.12);mirror.position.set(x*1.12,1.5,-.35);cockpit.add(mirror);
 }
 
+ // BMW S1000RR WHEELS
+ const tireMat = new THREE.MeshStandardMaterial({
+   color: 0x101010,
+   roughness: 0.85
+ });
+
+ const rimMat = new THREE.MeshStandardMaterial({
+   color: 0xbfc4c9,
+   metalness: 0.85,
+   roughness: 0.25
+ });
+
+ const discMat = new THREE.MeshStandardMaterial({
+   color: 0x777777,
+   metalness: 0.9,
+   roughness: 0.3
+ });
+
+ function addWheel(z) {
+   const wheel = new THREE.Group();
+
+   const tire = new THREE.Mesh(
+     new THREE.TorusGeometry(.48,.105,16,40),
+     tireMat
+   );
+   tire.rotation.y = Math.PI/2;
+   wheel.add(tire);
+
+   const rim = new THREE.Mesh(
+     new THREE.CylinderGeometry(.34,.34,.13,32),
+     rimMat
+   );
+   rim.rotation.z = Math.PI/2;
+   wheel.add(rim);
+
+   const disc = new THREE.Mesh(
+     new THREE.CylinderGeometry(.25,.25,.15,32),
+     discMat
+   );
+   disc.rotation.z = Math.PI/2;
+   wheel.add(disc);
+
+   for(let i=0;i<10;i++){
+     const spoke = new THREE.Mesh(
+       new THREE.BoxGeometry(.035,.31,.035),
+       rimMat
+     );
+     spoke.rotation.z = i*Math.PI/5;
+     spoke.position.y = Math.sin(i*Math.PI/5)*.16;
+     spoke.position.z = Math.cos(i*Math.PI/5)*.16;
+     wheel.add(spoke);
+   }
+
+   wheel.position.set(0,.48,z);
+   cockpit.add(wheel);
+   return wheel;
+ }
+
+ const frontWheel = addWheel(-2.0);
+ const rearWheel = addWheel(2.5);
+
+ // FRONT SUSPENSION
+ for(const side of [-1,1]){
+   cylinder(
+     .055,.055,1.1,metal,
+     side*.27,.85,-1.55,cockpit,.12
+   );
+ }
+
 // Dashboard speed text
 const speedEl=document.getElementById('speed');
 let speed=0,steer=0,gas=false,brake=false;
